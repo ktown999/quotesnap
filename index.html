@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuoteSnap — 1분 견적서 · 거래명세서</title>
+<meta name="description" content="소상공인·프리랜서·1인 셀러를 위한 견적서·거래명세서 PDF 즉시 생성기. 브라우저에서만 동작하고 서버로 아무것도 보내지 않습니다.">
+<style>
+:root{
+  --ink:#111827; --ink-2:#374151; --muted:#6b7280; --line:#e5e7eb; --line-2:#d1d5db;
+  --bg:#f3f4f6; --card:#ffffff; --accent:#2563eb; --accent-2:#1d4ed8; --accent-weak:#eff6ff;
+  --ok:#059669; --danger:#dc2626; --radius:12px;
+  --shadow:0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;font-size:13px}
+input,textarea,select{font-family:inherit;font-size:13px;color:var(--ink)}
+a{color:var(--accent)}
+
+/* ---------- header ---------- */
+.app-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 16px;background:rgba(255,255,255,.92);backdrop-filter:saturate(160%) blur(8px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.brand .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7c3aed);
+  display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
+.brand small{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.02em}
+.spacer{flex:1}
+.seg{display:inline-flex;background:#f1f2f4;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--ink-2);padding:7px 13px;border-radius:8px;font-weight:600}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;color:var(--ink);
+  padding:8px 12px;border-radius:10px;font-weight:600}
+.btn:hover{border-color:#9ca3af}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-2)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);background:#f3f4f6}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:minmax(360px,440px) 1fr;align-items:start;min-height:calc(100vh - 53px)}
+.panel{padding:16px 14px 60px;border-right:1px solid var(--line);background:#fafafa}
+.preview{position:sticky;top:53px;height:calc(100vh - 53px);display:flex;flex-direction:column;min-width:0}
+.preview-toolbar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fff}
+.preview-toolbar .hint{color:var(--muted);font-size:11.5px}
+.zoom{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.zoom button{border:0;background:#fff;padding:5px 9px;color:var(--ink-2);font-weight:700}
+.zoom button:hover{background:#f3f4f6}
+.zoom .zval{min-width:52px;text-align:center;font-size:11.5px;color:var(--muted);display:grid;place-items:center;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.preview-scroll{flex:1;overflow:auto;padding:22px 18px 60px;display:flex;justify-content:center;align-items:flex-start}
+.stage{transition:none}
+
+/* ---------- panel sections ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.card > h2{margin:0;padding:12px 14px;font-size:13px;letter-spacing:.01em;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;background:#fcfcfd}
+.card > h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.card > h2 .cap{margin-left:auto;color:var(--muted);font-weight:500;font-size:11px}
+.card .body{padding:12px 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field > span{font-size:11.5px;color:var(--muted);font-weight:600}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:8px 9px;background:#fff}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #bfdbfe;border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:56px;line-height:1.45}
+.field.wide{grid-column:1/-1}
+.hr{height:1px;background:var(--line);margin:11px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{font-size:11.5px;color:var(--muted);line-height:1.5}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;border-radius:999px;
+  padding:5px 6px 5px 11px;font-size:12px;font-weight:600;max-width:100%}
+.chip button{border:0;background:transparent;color:#9ca3af;font-weight:800;padding:0 3px;font-size:13px}
+.chip button:hover{color:var(--danger)}
+.chip .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.empty{font-size:12px;color:#9ca3af}
+.pill{display:inline-block;padding:2px 7px;border-radius:999px;background:var(--accent-weak);color:var(--accent-2);font-size:11px;font-weight:700}
+
+/* item editor */
+.item-head,.item-row{display:grid;grid-template-columns:1fr 82px 62px 84px 26px;gap:6px;align-items:center}
+.item-head{align-items:center;font-size:11px;color:var(--muted);font-weight:700;padding:0 2px 5px}
+.item-head span:nth-child(2),.item-head span:nth-child(3),.item-head span:nth-child(4){text-align:right}
+.item-row{align-items:center;padding:4px 0;border-top:1px dashed var(--line)}
+.item-row:first-of-type{border-top:0}
+.item-row input{border:1px solid var(--line-2);border-radius:7px;padding:7px 8px;min-width:0;width:100%;background:#fff}
+.item-row input.num{text-align:right}
+.item-row .amt{grid-column:1/-1;text-align:right;font-size:11.5px;color:var(--muted);margin-top:-2px}
+.item-row .del{border:0;background:transparent;color:#c0c4cc;font-size:15px;font-weight:800;border-radius:6px;height:30px}
+.item-row .del:hover{color:var(--danger);background:#fef2f2}
+.item-name-cell{display:flex;flex-direction:column;gap:3px}
+
+/* stamp */
+.stamp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stamp-prev{width:56px;height:56px;border:1px dashed var(--line-2);border-radius:8px;display:grid;place-items:center;background:#fff;overflow:hidden}
+.stamp-prev img{max-width:100%;max-height:100%}
+.stamp-prev .ph{font-size:10px;color:#9ca3af;text-align:center;line-height:1.2;padding:4px}
+input[type="range"]{width:110px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);background:#111827;color:#fff;
+  padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.18s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* mobile tabs */
+.mobile-tabs{display:none}
+
+/* ---------- A4 sheet ---------- */
+.sheet{width:210mm;min-height:297mm;background:#fff;color:#000;position:relative;
+  box-shadow:0 2px 6px rgba(16,24,40,.10), 0 18px 40px rgba(16,24,40,.10);transform-origin:top center;
+  font-family:var(--font);font-size:12px;line-height:1.45;padding:14mm 13mm 12mm;display:flex;flex-direction:column}
+.sheet-inner{display:flex;flex-direction:column;flex:1;min-height:0}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:10px;border-bottom:2px solid #111}
+.doc-title-wrap h1{margin:0;font-size:26px;letter-spacing:.14em;font-weight:800}
+.doc-title-wrap .doc-sub{margin-top:5px;font-size:10.5px;color:#555;letter-spacing:.01em}
+.meta{border-collapse:collapse;font-size:10.5px;min-width:196px}
+.meta th,.meta td{border:1px solid #cbd5e1;padding:3px 6px;text-align:left}
+.meta th{background:#f1f5f9;font-weight:700;white-space:nowrap;width:64px;color:#334155}
+.meta td{white-space:nowrap}
+
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.party{border:1px solid #94a3b8;border-radius:4px;padding:0;position:relative;overflow:hidden}
+.party-head{background:#f1f5f9;border-bottom:1px solid #cbd5e1;font-size:10px;font-weight:800;letter-spacing:.08em;
+  padding:3px 7px;color:#334155}
+.party table{width:100%;border-collapse:collapse;font-size:10.5px;table-layout:fixed}
+.party th{width:56px;text-align:left;padding:2.5px 6px;color:#64748b;font-weight:600;vertical-align:top;white-space:nowrap}
+.party td{padding:2.5px 7px 2.5px 0;word-break:break-all;color:#0f172a}
+.party .stamp{position:absolute;right:6px;bottom:6px;width:58px;height:58px;object-fit:contain;pointer-events:none}
+
+.items{width:100%;border-collapse:collapse;margin-top:12px;font-size:11px;table-layout:fixed}
+.items thead th{background:#111827;color:#fff;font-weight:700;font-size:10px;letter-spacing:.06em;padding:6px 6px;border:1px solid #111827}
+.items td{border:1px solid #cbd5e1;padding:5px 6px;vertical-align:middle}
+.items .c-no{width:32px;text-align:center}
+.items .c-qty{width:50px;text-align:right}
+.items .c-price{width:88px;text-align:right}
+.items .c-amt{width:96px;text-align:right}
+.items .c-spec{width:150px}
+.items td.c-no{text-align:center;color:#64748b}
+.items td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.items td.name{font-weight:600;word-break:break-word}
+.items td.spec{color:#475569;word-break:break-word;font-size:10.5px}
+.items tr.empty-row td{color:#94a3b8;text-align:center;padding:16px 6px}
+
+.totals{display:grid;grid-template-columns:1fr 250px;gap:10px;margin-top:10px;align-items:start}
+.words{border:1px solid #cbd5e1;border-radius:4px;padding:8px 9px;font-size:10.5px;background:#f8fafc;align-self:stretch}
+.words b{display:block;font-size:9.5px;color:#64748b;letter-spacing:.06em;margin-bottom:3px;font-weight:700}
+.words .amt-words{font-weight:700;font-size:11.5px;color:#0f172a;word-break:break-word}
+.totals table{width:100%;border-collapse:collapse;font-size:11px}
+.totals th,.totals td{border:1px solid #cbd5e1;padding:5px 8px}
+.totals th{background:#f1f5f9;text-align:left;font-weight:600;color:#334155;width:96px;font-size:10.5px}
+.totals td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.totals tr.grand th,.totals tr.grand td{background:#111827;color:#fff;font-weight:800;font-size:13px;border-color:#111827}
+.totals tr.disc td{color:#b91c1c}
+
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.note-block{border:1px solid #cbd5e1;border-radius:4px;padding:6px 8px;min-height:52px}
+.note-block h3{margin:0 0 3px;font-size:9.5px;letter-spacing:.07em;color:#64748b;font-weight:800}
+.note-block p{margin:0;font-size:10.5px;white-space:pre-wrap;word-break:break-word;color:#0f172a}
+.sheet-foot{margin-top:auto;padding-top:10px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;
+  gap:10px;font-size:9px;color:#94a3b8;letter-spacing:.01em}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .app{grid-template-columns:1fr}
+  .panel{border-right:0;border-bottom:1px solid var(--line);padding-bottom:24px}
+  .preview{position:static;height:auto}
+  .preview-scroll{max-height:none;padding:14px 10px 30px}
+}
+@media (max-width:720px){
+  .app-header{gap:8px;padding:8px 10px}
+  .brand small{display:none}
+  .header-actions{gap:6px;width:100%;justify-content:space-between}
+  .header-actions .btn{padding:7px 10px;font-size:12px}
+  .seg button{padding:6px 10px;font-size:12px}
+  .mobile-tabs{display:flex;position:sticky;top:0;z-index:25;background:#fff;border-bottom:1px solid var(--line)}
+  .mobile-tabs button{flex:1;border:0;background:#fff;padding:11px 6px;font-weight:700;color:var(--muted);font-size:13px;border-bottom:2px solid transparent}
+  .mobile-tabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+  body[data-tab="edit"] .preview{display:none}
+  body[data-tab="preview"] .panel{display:none}
+  .grid2,.grid3{grid-template-columns:1fr 1fr}
+  .item-head,.item-row{grid-template-columns:1fr 66px 54px 74px 24px;gap:5px}
+  .preview-scroll{padding:10px 6px 24px}
+}
+
+/* ---------- print ---------- */
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff !important}
+  .app-header,.panel,.preview-toolbar,.mobile-tabs,.toast{display:none !important}
+  .app{display:block;min-height:0}
+  .preview{position:static;height:auto;display:block}
+  .preview-scroll{overflow:visible;padding:0;display:block}
+  .stage{transform:none !important;width:auto !important;height:auto !important}
+  .sheet{box-shadow:none;transform:none !important;width:210mm;min-height:297mm;margin:0;page-break-after:always}
+  .items{page-break-inside:auto}
+  .items thead{display:table-header-group}
+  .items tr{page-break-inside:avoid}
+  .totals,.notes,.sheet-foot{page-break-inside:avoid}
+}
+</style>
+</head>
+<body data-tab="edit" data-lang="ko">
+
+<header class="app-header">
+  <div class="brand"><span class="logo">Q</span>QuoteSnap <small>MVP</small></div>
+  <div class="seg" id="docSwitch" role="tablist" aria-label="문서 종류">
+    <button data-doctype="quote" aria-pressed="true" data-i18n="docQuote">견적서</button>
+    <button data-doctype="statement" aria-pressed="false" data-i18n="docStatement">거래명세서</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="header-actions">
+    <div class="seg" id="langSwitch" aria-label="Language">
+      <button data-lang="ko" aria-pressed="true">한국어</button>
+      <button data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <button class="btn" id="btnDemo" data-i18n="demo">예시 채우기</button>
+    <button class="btn" id="btnReset" data-i18n="reset">초기화</button>
+    <button class="btn primary" id="btnPrint" data-i18n="print">PDF로 저장</button>
+  </div>
+</header>
+
+<div class="mobile-tabs" id="tabs">
+  <button data-tab="edit" aria-pressed="true" data-i18n="tabEdit">편집</button>
+  <button data-tab="preview" aria-pressed="false" data-i18n="tabPreview">미리보기</button>
+</div>
+
+<main class="app">
+  <aside class="panel" id="panel">
+
+    <section class="card">
+      <h2><span class="dot"></span><span data-i18n="secDoc">문서 정보</span><span class="cap" id="autoSaveCap"></span></h2>
+      <div class="body">
+        <div class="grid2">
+          <label class="field"><span data-i18n="docNumber">문서번호</span>
+            <input data-bind="doc.number" autocomplete="off"></label>
+          <label class="field"><span data-i18n="issueDate">발행일</span>
+            <input type="date" data-bind="doc.date"></label>
+          <label class="field" id="fValid"><span data-i18n="validUntil">유효기간</span>
+            <input type="date" data-bind="doc.validUntil"></label>
+          <label class="field"><span data-i18n="paymentTerms">결제조건</span>
+            <input data-bind="doc.terms" data-i18n-ph="phTerms" autocomplete="off"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span><span data-i18n="secSupplier">공급자</span>
+        <span class="cap" data-i18n="capSupplier">자동 저장됩니다</span></h2>
+      <div class="body">
+        <div class="grid2">
+          <label class="field"><span data-i18n="name">상호</span><input data-bind="supplier.name" autocomplete="organization"></label>
+          <label class="field"><span data-i18n="ceo">대표자</span><input data-bind="supplier.ceo" autocomplete="name"></label>
+          <label class="field"><span data-i18n="bizNo">사업자번호</span><input data-bind="supplier.bizNo" data-format="bizno" inputmode="numeric" autocomplete="off"></label>
+          <label class="field"><span data-i18n="tel">연락처</span><input data-bind="supplier.tel" inputmode="tel" autocomplete="tel"></label>
+          <label class="field wide"><span data-i18n="addr">주소</span><input data-bind="supplier.addr" autocomplete="street-address"></label>
+          <label class="field wide"><span data-i18n="email">이메일</span><input data-bind="supplier.email" inputmode="email" autocomplete="email"></label>
+        </div>
+        <div class="hr"></div>
+        <div class="grid2">
+          <label class="field"><span data-i18n="bank">입금 계좌</span><input data-bind="supplier.bank" autocomplete="off" data-i18n-ph="phBank"></label>
+          <label class="field"><span data-i18n="accountHolder">예금주</span><input data-bind="supplier.holder" autocomplete="off"></label>
+        </div>
+        <div class="hr"></div>
+        <div class="stamp-row">
+          <div class="stamp-prev" id="stampPrev"></div>
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:130px">
+            <div class="row">
+              <button class="btn" id="btnStamp" data-i18n="stampUpload">직인·서명 올리기</button>
+              <input type="file" id="stampFile" accept="image/*" hidden>
+              <button class="btn ghost" id="btnStampDel" data-i18n="stampRemove" hidden>삭제</button>
+            </div>
+            <label class="mini" style="display:flex;align-items:center;gap:8px">
+              <span data-i18n="stampOpacity">진하기</span>
+              <input type="range" id="stampOpacity" min="20" max="100" step="5" value="85">
+            </label>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="row">
+          <button class="btn" id="btnSaveSupplier" data-i18n="saveSupplier">현재 공급자 저장</button>
+          <span class="mini" data-i18n="presetHint">저장해 두면 다음에 한 번에 불러옵니다</span>
+        </div>
+        <div class="chips" id="supplierPresets" style="margin-top:9px"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span><span data-i18n="secClient">받는 분</span>
+        <span class="cap"><button class="btn ghost" id="btnCopySupplier" data-i18n="copyFromSupplier" style="padding:2px 6px;font-size:11.5px">공급자와 같음</button></span></h2>
+      <div class="body">
+        <div class="grid2">
+          <label class="field"><span data-i18n="name">상호</span><input data-bind="client.name" autocomplete="off"></label>
+          <label class="field"><span data-i18n="contact">담당자</span><input data-bind="client.contact" autocomplete="off"></label>
+          <label class="field"><span data-i18n="bizNo">사업자번호</span><input data-bind="client.bizNo" data-format="bizno" inputmode="numeric" autocomplete="off"></label>
+          <label class="field"><span data-i18n="tel">연락처</span><input data-bind="client.tel" inputmode="tel" autocomplete="off"></label>
+          <label class="field wide"><span data-i18n="addr">주소</span><input data-bind="client.addr" autocomplete="off"></label>
+          <label class="field wide"><span data-i18n="email">이메일</span><input data-bind="client.email" inputmode="email" autocomplete="off"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span><span data-i18n="secItems">품목</span><span class="cap" id="itemCount"></span></h2>
+      <div class="body">
+        <div class="item-head">
+          <span data-i18n="itemName">품명</span><span data-i18n="itemQty">수량</span>
+          <span data-i18n="itemPrice">단가</span><span data-i18n="itemAmount">금액</span><span></span>
+        </div>
+        <div id="itemEditor"></div>
+        <div class="row" style="margin-top:9px">
+          <button class="btn" id="btnAddItem" data-i18n="addItem">+ 품목 추가</button>
+          <button class="btn ghost" id="btnSaveItems" data-i18n="saveItemPreset">이 품목 구성 저장</button>
+        </div>
+        <div class="chips" id="itemPresets" style="margin-top:9px"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span><span data-i18n="secCalc">계산</span></h2>
+      <div class="body">
+        <div class="field"><span data-i18n="vatMode">부가세</span>
+          <div class="seg" id="vatSwitch" style="width:100%">
+            <button data-vat="exclusive" aria-pressed="true" data-i18n="vatExclusive" style="flex:1">10% 별도</button>
+            <button data-vat="inclusive" aria-pressed="false" data-i18n="vatInclusive" style="flex:1">10% 포함</button>
+            <button data-vat="exempt" aria-pressed="false" data-i18n="vatExempt" style="flex:1">면세</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="grid2">
+          <label class="field"><span data-i18n="discountMode">할인 방식</span>
+            <select id="discMode">
+              <option value="amount" data-i18n="discAmount">정액(원)</option>
+              <option value="percent" data-i18n="discPercent">정률(%)</option>
+            </select></label>
+          <label class="field"><span data-i18n="discount">할인</span>
+            <input id="discValue" inputmode="numeric" value="0"></label>
+        </div>
+        <p class="mini" style="margin:9px 0 0" data-i18n="calcHint">부가세는 합계 기준으로 반올림 계산합니다. 실제 세금계산서와 1원 차이가 날 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span><span data-i18n="secExtra">비고 · 안내</span></h2>
+      <div class="body">
+        <label class="field"><span data-i18n="notes">비고</span>
+          <textarea data-bind="doc.notes" data-i18n-ph="phNotes" rows="3"></textarea></label>
+        <div class="hr"></div>
+        <label class="field"><span data-i18n="footerNote">하단 안내 문구</span>
+          <input data-bind="doc.footNote" data-i18n-ph="phFoot" autocomplete="off"></label>
+      </div>
+    </section>
+
+    <p class="mini" style="text-align:center;margin:16px 0 0;opacity:.8" data-i18n="privacy">
+      모든 입력은 이 브라우저 안에만 저장됩니다. 서버로 전송되지 않습니다.
+    </p>
+  </aside>
+
+  <section class="preview">
+    <div class="preview-toolbar">
+      <div class="zoom">
+        <button id="zOut" aria-label="축소">−</button>
+        <span class="zval" id="zVal">100%</span>
+        <button id="zIn" aria-label="확대">+</button>
+      </div>
+      <button class="btn ghost" id="zFit" data-i18n="fit" style="padding:4px 8px">화면 맞춤</button>
+      <span class="hint" data-i18n="printHint">A4 210×297mm · 인쇄 대화상자에서 'PDF로 저장'을 고르세요</span>
+    </div>
+    <div class="preview-scroll" id="previewScroll">
+      <div class="stage" id="stage"><div class="sheet" id="sheet"></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   QuoteSnap MVP — single file, no external requests
+   ========================================================= */
+const LS_STATE = "quotesnap.state.v1";
+const LS_SUPPLIERS = "quotesnap.suppliers.v1";
+const LS_ITEMSETS = "quotesnap.itemsets.v1";
+const A4 = { w: 794, h: 1123 }; // px at 96dpi
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+/* ---------- i18n ---------- */
+const I18N = {
+  ko: {
+    docQuote:"견적서", docStatement:"거래명세서",
+    demo:"예시 채우기", reset:"초기화", print:"PDF로 저장", fit:"화면 맞춤",
+    tabEdit:"편집", tabPreview:"미리보기",
+    secDoc:"문서 정보", docNumber:"문서번호", issueDate:"발행일", validUntil:"유효기간",
+    tradeDate:"거래일자", paymentTerms:"결제조건", phTerms:"예: 인수 후 7일 이내 입금",
+    secSupplier:"공급자", capSupplier:"자동 저장됩니다", secClient:"받는 분",
+    copyFromSupplier:"공급자와 같음",
+    name:"상호", ceo:"대표자", bizNo:"사업자번호", addr:"주소", tel:"연락처", email:"이메일",
+    bank:"입금 계좌", accountHolder:"예금주", phBank:"예: 국민 123-45-6789-01",
+    contact:"담당자",
+    stampUpload:"직인·서명 올리기", stampRemove:"삭제", stampOpacity:"진하기", stampNone:"직인",
+    saveSupplier:"현재 공급자 저장", presetHint:"저장해 두면 다음에 한 번에 불러옵니다",
+    secItems:"품목", itemName:"품명", itemQty:"수량", itemPrice:"단가", itemAmount:"금액",
+    itemSpec:"규격", remove:"삭제", addItem:"+ 품목 추가", saveItemPreset:"이 품목 구성 저장",
+    secCalc:"계산", vatMode:"부가세", vatExclusive:"10% 별도", vatInclusive:"10% 포함", vatExempt:"면세",
+    discountMode:"할인 방식", discAmount:"정액(원)", discPercent:"정률(%)", discount:"할인",
+    calcHint:"부가세는 합계 기준으로 반올림 계산합니다. 실제 세금계산서와 1원 차이가 날 수 있습니다.",
+    secExtra:"비고 · 안내", notes:"비고", phNotes:"예: 납기 3일, 파손 시 교환 가능",
+    footerNote:"하단 안내 문구", phFoot:"예: 본 견적서는 발행일로부터 14일간 유효합니다.",
+    privacy:"모든 입력은 이 브라우저 안에만 저장됩니다. 서버로 전송되지 않습니다.",
+    printHint:"A4 210×297mm · 인쇄 대화상자에서 'PDF로 저장'을 고르세요",
+    // sheet
+    sheetQuote:"견 적 서", sheetStatement:"거 래 명 세 서",
+    sheetQuoteSub:"QUOTATION", sheetStatementSub:"STATEMENT OF TRANSACTION",
+    sheetSupplier:"공급자 (Seller)", sheetClient:"공급받는 자 (Buyer)",
+    thNo:"No", thName:"품 명", thSpec:"규격 / 상세", thQty:"수량", thPrice:"단가", thAmount:"금액",
+    tbName:"상호", tbCeo:"대표", tbBiz:"사업자", tbAddr:"주소", tbTel:"연락", tbEmail:"메일",
+    tbBank:"계좌", tbContact:"담당",
+    itemsTotal:"품목 합계", supplyTotal:"공급가액", vatLabel:"부가세", discLabel:"할인", grandTotal:"합계금액",
+    inWords:"금액 (한글)", notesLabel:"비고", bankLabel:"입금 계좌",
+    emptyItems:"품목을 추가해 주세요", credit:"QuoteSnap으로 작성",
+    metaNumber:"문서번호", metaDate:"발행일", metaValid:"유효기간", metaTrade:"거래일자", metaTerms:"결제조건",
+    toastSupplier:"공급자 정보를 저장했습니다", toastItems:"품목 구성을 저장했습니다",
+    toastDeleted:"삭제했습니다", toastCopied:"공급자 정보를 복사했습니다", toastReset:"처음 상태로 되돌렸습니다",
+    toastDemo:"예시 내용을 채웠습니다", stampBig:"이미지가 너무 큽니다(2MB 이하)", stampBad:"이미지 파일이 아닙니다",
+    autoSaved:"자동 저장", needItems:"품목이 비어 있습니다. 그래도 저장할까요?",
+    dayUnit:"일", validSuffix:"까지", quoteFoot:"본 견적서는 발행일로부터 {n}일간 유효합니다.",
+    statementFoot:"위와 같이 거래하였음을 확인합니다."
+  },
+  en: {
+    docQuote:"Quotation", docStatement:"Statement",
+    demo:"Load sample", reset:"Reset", print:"Save as PDF", fit:"Fit",
+    tabEdit:"Edit", tabPreview:"Preview",
+    secDoc:"Document", docNumber:"Doc no.", issueDate:"Issued", validUntil:"Valid until",
+    tradeDate:"Trade date", paymentTerms:"Payment terms", phTerms:"e.g. Net 7 days",
+    secSupplier:"Supplier", capSupplier:"auto-saved", secClient:"Bill to",
+    copyFromSupplier:"Same as supplier",
+    name:"Company", ceo:"Representative", bizNo:"Business no.", addr:"Address", tel:"Phone", email:"Email",
+    bank:"Bank account", accountHolder:"Account holder", phBank:"e.g. Kookmin 123-45-6789-01",
+    contact:"Contact",
+    stampUpload:"Upload stamp / signature", stampRemove:"Remove", stampOpacity:"Opacity", stampNone:"Stamp",
+    saveSupplier:"Save this supplier", presetHint:"Saved suppliers load with one click",
+    secItems:"Line items", itemName:"Item", itemQty:"Qty", itemPrice:"Unit price", itemAmount:"Amount",
+    itemSpec:"Spec", remove:"Remove", addItem:"+ Add item", saveItemPreset:"Save this item set",
+    secCalc:"Totals", vatMode:"VAT", vatExclusive:"10% added", vatInclusive:"10% included", vatExempt:"Exempt",
+    discountMode:"Discount type", discAmount:"Amount", discPercent:"Percent", discount:"Discount",
+    calcHint:"VAT is computed on the total and rounded. It can differ from an official tax invoice by 1 KRW.",
+    secExtra:"Notes", notes:"Notes", phNotes:"e.g. Delivery in 3 days, exchangeable if damaged",
+    footerNote:"Footer note", phFoot:"e.g. This quotation is valid for 14 days from the issue date.",
+    privacy:"Everything stays in this browser. Nothing is sent to a server.",
+    printHint:"A4 210×297mm · choose 'Save as PDF' in the print dialog",
+    sheetQuote:"QUOTATION", sheetStatement:"STATEMENT",
+    sheetQuoteSub:"견적서 · Quotation", sheetStatementSub:"거래명세서 · Statement of Transaction",
+    sheetSupplier:"Supplier", sheetClient:"Bill to",
+    thNo:"No", thName:"Item", thSpec:"Spec / Detail", thQty:"Qty", thPrice:"Unit price", thAmount:"Amount",
+    tbName:"Company", tbCeo:"Rep.", tbBiz:"Biz no.", tbAddr:"Address", tbTel:"Tel", tbEmail:"Email",
+    tbBank:"Bank", tbContact:"Contact",
+    itemsTotal:"Items total", supplyTotal:"Subtotal", vatLabel:"VAT", discLabel:"Discount", grandTotal:"Total",
+    inWords:"In words", notesLabel:"Notes", bankLabel:"Bank account",
+    emptyItems:"Add a line item", credit:"Made with QuoteSnap",
+    metaNumber:"Doc no.", metaDate:"Issued", metaValid:"Valid until", metaTrade:"Trade date", metaTerms:"Terms",
+    toastSupplier:"Supplier saved", toastItems:"Item set saved",
+    toastDeleted:"Deleted", toastCopied:"Supplier copied", toastReset:"Reset to defaults",
+    toastDemo:"Sample data loaded", stampBig:"Image too large (max 2MB)", stampBad:"Not an image file",
+    autoSaved:"auto-saved", needItems:"No items yet.",
+    dayUnit:"days", validSuffix:"", quoteFoot:"This quotation is valid for {n} days from the issue date.",
+    statementFoot:"The parties confirm the transaction above."
+  }
+};
+let LANG = "ko";
+const t = k => (I18N[LANG] && I18N[LANG][k]) || (I18N.ko[k] || k);
+
+/* ---------- state ---------- */
+const todayISO = () => {
+  const d = new Date(); const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+};
+const addDaysISO = (iso, n) => {
+  const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); const p = x => String(x).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+};
+const emptyItem = () => ({ name: "", spec: "", qty: 1, price: 0 });
+
+function defaultState() {
+  const d = todayISO();
+  return {
+    lang: "ko", docType: "quote",
+    doc: { number: "Q-" + d.replace(/-/g, "") + "-001", date: d, validUntil: addDaysISO(d, 14),
+           terms: LANG === "en" ? "Net 7 days" : "인수 후 7일 이내 입금",
+           notes: "", footNote: LANG === "en" ? "This quotation is valid for 14 days from the issue date."
+                                                : "본 견적서는 발행일로부터 14일간 유효합니다." },
+    supplier: { name: "", ceo: "", bizNo: "", addr: "", tel: "", email: "", bank: "", holder: "", stamp: "", stampOpacity: 85 },
+    client: { name: "", contact: "", bizNo: "", addr: "", tel: "", email: "" },
+    items: [emptyItem()],
+    discount: { mode: "amount", value: 0 },
+    vatMode: "exclusive"
+  };
+}
+function demoState() {
+  const d = todayISO();
+  const ko = LANG === "ko";
+  return {
+    lang: LANG, docType: "quote",
+    doc: { number: "Q-" + d.replace(/-/g, "") + "-012", date: d, validUntil: addDaysISO(d, 14),
+           terms: ko ? "인수 후 7일 이내 입금" : "Net 7 days",
+           notes: ko ? "납기: 발주 후 3일 이내\n파손·오배송 시 왕복 배송비 당사 부담" : "Lead time: 3 days\nWe cover return shipping for damage or wrong items",
+           footNote: ko ? "본 견적서는 발행일로부터 14일간 유효합니다." : "This quotation is valid for 14 days from the issue date." },
+    supplier: { name: ko ? "(주)한결상회" : "Hangyeol Trading Co.", ceo: ko ? "김한결" : "Kim Hangyeol",
+      bizNo: "123-45-67890", addr: ko ? "서울특별시 중구 을지로 100, 3층" : "3F, 100 Euljiro, Jung-gu, Seoul",
+      tel: "02-1234-5678", email: "hello@example.com",
+      bank: ko ? "국민 123-45-6789-01" : "Kookmin 123-45-6789-01", holder: ko ? "(주)한결상회" : "Hangyeol Trading Co.",
+      stamp: "", stampOpacity: 85 },
+    client: { name: ko ? "미소담 스토어" : "MisoDam Store", contact: ko ? "박지연" : "Park Jiyoon",
+      bizNo: "234-56-78901", addr: ko ? "경기도 성남시 분당구 판교로 200, 5층" : "5F, 200 Pangyo-ro, Bundang-gu, Seongnam",
+      tel: "031-765-4321", email: "buyer@example.com" },
+    items: [
+      { name: ko ? "친환경 주방세제 500ml" : "Eco dish soap 500ml", spec: ko ? "리필형 / 12입" : "Refill / 12p", qty: 120, price: 3500 },
+      { name: ko ? "극세사 행주 5매 세트" : "Microfiber cloth 5p set", spec: ko ? "30×30cm / 그레이" : "30×30cm / gray", qty: 60, price: 2900 },
+      { name: ko ? "실리콘 조리도구 3종" : "Silicone utensil 3p", spec: ko ? "스파출라·스푼·집게" : "Spatula, spoon, tongs", qty: 40, price: 6800 }
+    ],
+    discount: { mode: "percent", value: 5 },
+    vatMode: "exclusive"
+  };
+}
+let state = defaultState();
+
+/* ---------- helpers ---------- */
+const nf = n => new Intl.NumberFormat(LANG === "ko" ? "ko-KR" : "en-US").format(Math.round(n || 0));
+const money = n => LANG === "ko" ? nf(n) + "원" : "KRW " + nf(n);
+function parseNum(v) {
+  if (typeof v === "number") return isFinite(v) ? v : 0;
+  const s = String(v == null ? "" : v).replace(/[^\d.-]/g, "");
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function fmtDate(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  if (LANG === "ko") return y + "." + String(m).padStart(2, "0") + "." + String(d).padStart(2, "0");
+  const MO = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return MO[m - 1] + " " + d + ", " + y;
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function nl2br(s) { return esc(s).replace(/\n/g, "<br>"); }
+
+/* Korean number to words */
+function toKoreanWords(num) {
+  const n = Math.round(Math.abs(num || 0));
+  if (n === 0) return "영";
+  const DIG = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+  const SMALL = ["", "십", "백", "천"];
+  const BIG = ["", "만", "억", "조"];
+  let s = String(n), out = [], group = 0;
+  while (s.length > 0) {
+    const part = s.slice(-4); s = s.slice(0, -4);
+    let chunk = "";
+    for (let i = 0; i < part.length; i++) {
+      const d = Number(part[i]);
+      if (d) chunk += DIG[d] + SMALL[part.length - 1 - i];
+    }
+    if (chunk) out.unshift(chunk + BIG[group]);
+    group++;
+  }
+  return out.join("");
+}
+const EN_ONES = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve",
+  "thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const EN_TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function enBelow1000(n) {
+  let s = "";
+  if (n >= 100) { s += EN_ONES[Math.floor(n / 100)] + " hundred"; n %= 100; if (n) s += " "; }
+  if (n >= 20) { s += EN_TENS[Math.floor(n / 10)]; if (n % 10) s += "-" + EN_ONES[n % 10]; }
+  else if (n > 0) s += EN_ONES[n];
+  return s;
+}
+function toEnglishWords(num) {
+  let n = Math.round(Math.abs(num || 0));
+  if (n === 0) return "zero";
+  const groups = ["", "thousand", "million", "billion", "trillion"];
+  let i = 0, parts = [];
+  while (n > 0) {
+    const g = n % 1000;
+    if (g) parts.unshift(enBelow1000(g) + (groups[i] ? " " + groups[i] : ""));
+    n = Math.floor(n / 1000); i++;
+  }
+  return parts.join(" ");
+}
+function amountInWords(total) {
+  if (LANG === "ko") return "일금 " + toKoreanWords(total) + "원정";
+  return "KRW " + nf(total) + " (" + toEnglishWords(total) + ")";
+}
+
+/* ---------- calculation ---------- */
+function calc() {
+  const items = state.items.map(it => ({
+    name: it.name, spec: it.spec,
+    qty: parseNum(it.qty), price: parseNum(it.price),
+    amount: Math.round(parseNum(it.qty) * parseNum(it.price))
+  }));
+  const gross = items.reduce((a, b) => a + b.amount, 0);
+  const dval = parseNum(state.discount.value);
+  let disc = state.discount.mode === "percent" ? Math.round(gross * (dval / 100)) : Math.round(dval);
+  if (disc < 0) disc = 0;
+  if (disc > gross) disc = gross;
+  const net = gross - disc;          // 공급가액(부가세 별도 기준) 또는 부가세 포함 합계
+  let supply = net, vat = 0, total = net;
+  if (state.vatMode === "exclusive") { vat = Math.round(net * 0.1); total = net + vat; }
+  else if (state.vatMode === "inclusive") { supply = Math.round(net / 1.1); vat = net - supply; total = net; }
+  return { items, gross, disc, net, supply, vat, total };
+}
+
+/* ---------- render: sheet ---------- */
+function fmtBizNo(v) {
+  const d = String(v || "").replace(/\D/g, "");
+  return d.length === 10 ? d.slice(0, 3) + "-" + d.slice(3, 5) + "-" + d.slice(5) : v;
+}
+function partyRows(kind, p) {
+  const rows = [];
+  const push = (label, val, cls) => { if (val) rows.push('<tr><th>' + esc(label) + '</th><td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(val) + '</td></tr>'); };
+  push(t("tbName"), p.name);
+  push(t("tbCeo"), p.ceo);
+  push(t("tbBiz"), fmtBizNo(p.bizNo));
+  push(t("tbAddr"), p.addr);
+  push(t("tbTel"), p.tel);
+  push(t("tbEmail"), p.email);
+  if (kind === "supplier") push(t("tbBank"), p.bank);
+  if (kind === "client") push(t("tbContact"), p.contact);
+  if (!rows.length) rows.push('<tr><th>' + esc(t("tbName")) + '</th><td>&nbsp;</td></tr>');
+  return rows.join("");
+}
+function renderSheet() {
+  const c = calc();
+  const isQuote = state.docType === "quote";
+  const title = isQuote ? t("sheetQuote") : t("sheetStatement");
+  const sub = isQuote ? t("sheetQuoteSub") : t("sheetStatementSub");
+
+  const metaRows = [
+    [t("metaNumber"), state.doc.number],
+    [t("metaDate"), fmtDate(state.doc.date)],
+    isQuote ? [t("metaValid"), fmtDate(state.doc.validUntil)] : [t("metaTrade"), fmtDate(state.doc.date)],
+    state.doc.terms ? [t("metaTerms"), state.doc.terms] : null
+  ].filter(Boolean).map(r =>
+    '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1] || "-") + '</td></tr>').join("");
+
+  const bodyRows = c.items.length && c.items.some(i => i.name || i.amount)
+    ? c.items.map((it, i) =>
+        '<tr><td class="c-no">' + (i + 1) + '</td>' +
+        '<td class="name">' + esc(it.name || "") + '</td>' +
+        '<td class="spec">' + esc(it.spec || "") + '</td>' +
+        '<td class="num">' + (it.qty ? nf(it.qty) : "") + '</td>' +
+        '<td class="num">' + (it.price ? nf(it.price) : "") + '</td>' +
+        '<td class="num">' + nf(it.amount) + '</td></tr>').join("")
+    : '<tr class="empty-row"><td colspan="6">' + esc(t("emptyItems")) + '</td></tr>';
+
+  const stamp = state.supplier.stamp
+    ? '<img class="stamp" src="' + state.supplier.stamp + '" alt="" style="opacity:' + (Number(state.supplier.stampOpacity) / 100) + '">'
+    : "";
+
+  const discRow = c.disc > 0
+    ? '<tr class="disc"><th>' + esc(t("discLabel")) + '</th><td>- ' + money(c.disc) + '</td></tr>' : "";
+
+  const footNote = state.doc.footNote || (isQuote
+    ? t("quoteFoot").replace("{n}", "14")
+    : t("statementFoot"));
+
+  const html =
+    '<div class="sheet-inner">' +
+      '<div class="doc-head">' +
+        '<div class="doc-title-wrap"><h1>' + esc(title) + '</h1><div class="doc-sub">' + esc(sub) + '</div></div>' +
+        '<table class="meta">' + metaRows + '</table>' +
+      '</div>' +
+      '<div class="parties">' +
+        '<div class="party"><div class="party-head">' + esc(t("sheetSupplier")) + '</div>' +
+          '<table>' + partyRows("supplier", state.supplier) + '</table>' + stamp + '</div>' +
+        '<div class="party"><div class="party-head">' + esc(t("sheetClient")) + '</div>' +
+          '<table>' + partyRows("client", state.client) + '</table></div>' +
+      '</div>' +
+      '<table class="items">' +
+        '<thead><tr><th class="c-no">' + esc(t("thNo")) + '</th><th>' + esc(t("thName")) + '</th>' +
+        '<th class="c-spec">' + esc(t("thSpec")) + '</th><th class="c-qty">' + esc(t("thQty")) + '</th>' +
+        '<th class="c-price">' + esc(t("thPrice")) + '</th><th class="c-amt">' + esc(t("thAmount")) + '</th></tr></thead>' +
+        '<tbody>' + bodyRows + '</tbody>' +
+      '</table>' +
+      '<div class="totals">' +
+        '<div class="words"><b>' + esc(t("inWords")) + '</b><div class="amt-words">' + esc(amountInWords(c.total)) + '</div></div>' +
+        '<table>' +
+          (c.disc > 0 ? '<tr><th>' + esc(t("itemsTotal")) + '</th><td>' + money(c.gross) + '</td></tr>' : '') +
+          discRow +
+          '<tr><th>' + esc(t("supplyTotal")) + '</th><td>' + money(c.supply) + '</td></tr>' +
+          '<tr><th>' + esc(t("vatLabel")) + '</th><td>' + money(c.vat) + '</td></tr>' +
+          '<tr class="grand"><th>' + esc(t("grandTotal")) + '</th><td>' + money(c.total) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="notes">' +
+        '<div class="note-block"><h3>' + esc(t("notesLabel")) + '</h3><p>' + (state.doc.notes ? nl2br(state.doc.notes) : "&nbsp;") + '</p></div>' +
+        '<div class="note-block"><h3>' + esc(t("bankLabel")) + '</h3><p>' +
+          (state.supplier.bank ? esc(state.supplier.bank) + (state.supplier.holder ? " / " + esc(state.supplier.holder) : "") : "&nbsp;") + '</p></div>' +
+      '</div>' +
+      '<div class="sheet-foot"><span>' + esc(footNote) + '</span><span>' + esc(t("credit")) + '</span></div>' +
+    '</div>';
+
+  $("#sheet").innerHTML = html;
+}
+
+/* ---------- render: item editor ---------- */
+function renderItems() {
+  const wrap = $("#itemEditor");
+  wrap.innerHTML = state.items.map((it, i) =>
+    '<div class="item-row" data-idx="' + i + '">' +
+      '<div class="item-name-cell">' +
+        '<input data-item="name" value="' + esc(it.name) + '" placeholder="' + esc(t("itemName")) + '" aria-label="' + esc(t("itemName")) + '">' +
+        '<input data-item="spec" value="' + esc(it.spec) + '" placeholder="' + esc(t("itemSpec")) + '" aria-label="' + esc(t("itemSpec")) + '" style="font-size:12px;color:#4b5563">' +
+      '</div>' +
+      '<input data-item="qty" class="num" inputmode="decimal" value="' + esc(it.qty === "" ? "" : it.qty) + '" aria-label="' + esc(t("itemQty")) + '">' +
+      '<input data-item="price" class="num" inputmode="numeric" value="' + esc(it.price === "" ? "" : it.price) + '" aria-label="' + esc(t("itemPrice")) + '">' +
+      '<div class="row-amt" style="text-align:right;font-size:12px;color:#4b5563;font-variant-numeric:tabular-nums"></div>' +
+      '<button class="del" data-del="' + i + '" title="' + esc(t("remove")) + '" aria-label="remove">&times;</button>' +
+    '</div>').join("");
+  wrap.querySelectorAll(".item-row").forEach((row, i) => updateRowAmount(row, i));
+  $("#itemCount").textContent = state.items.length + (LANG === "ko" ? "개" : "");
+}
+function updateRowAmount(row, i) {
+  const it = state.items[i] || { qty: 0, price: 0 };
+  const el = row.querySelector(".row-amt");
+  if (el) el.textContent = money(Math.round(parseNum(it.qty) * parseNum(it.price)));
+}
+
+/* ---------- render: presets ---------- */
+function readJSON(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function writeJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch (e) { toast(LANG === "ko" ? "저장 공간이 가득 찼습니다(직인 이미지 용량 확인)" : "Storage full (check stamp size)"); return false; }
+}
+function renderSupplierPresets() {
+  const list = readJSON(LS_SUPPLIERS, []);
+  const box = $("#supplierPresets");
+  if (!list.length) { box.innerHTML = '<span class="empty">' + esc(LANG === "ko" ? "저장된 공급자가 없습니다" : "No saved suppliers") + '</span>'; return; }
+  box.innerHTML = list.map((s, i) =>
+    '<span class="chip" data-load-sup="' + i + '"><span class="txt">' + esc(s.label) + '</span>' +
+    '<button data-del-sup="' + i + '" aria-label="delete">&times;</button></span>').join("");
+}
+function renderItemPresets() {
+  const list = readJSON(LS_ITEMSETS, []);
+  const box = $("#itemPresets");
+  if (!list.length) { box.innerHTML = '<span class="empty">' + esc(LANG === "ko" ? "저장된 품목 구성이 없습니다" : "No saved item sets") + '</span>'; return; }
+  box.innerHTML = list.map((s, i) =>
+    '<span class="chip" data-load-set="' + i + '"><span class="txt">' + esc(s.label) + '</span>' +
+    '<button data-del-set="' + i + '" aria-label="delete">&times;</button></span>').join("");
+}
+
+/* ---------- editor sync ---------- */
+function setByPath(path, value) {
+  const parts = path.split(".");
+  let obj = state;
+  for (let i = 0; i < parts.length - 1; i++) obj = obj[parts[i]];
+  obj[parts[parts.length - 1]] = value;
+}
+function getByPath(path) {
+  return path.split(".").reduce((o, k) => (o == null ? o : o[k]), state);
+}
+function syncEditorFromState() {
+  $$("[data-bind]").forEach(el => {
+    const v = getByPath(el.dataset.bind);
+    el.value = v == null ? "" : v;
+  });
+  $$("#vatSwitch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.vat === state.vatMode)));
+  $$("#docSwitch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.doctype === state.docType)));
+  $("#discMode").value = state.discount.mode;
+  $("#discValue").value = state.discount.value;
+  $("#stampOpacity").value = state.supplier.stampOpacity || 85;
+  $("#fValid").style.display = state.docType === "quote" ? "" : "none";
+  renderStampPrev();
+}
+
+/* ---------- autosave ---------- */
+let saveTimer = null;
+function autosave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    writeJSON(LS_STATE, state);
+    const cap = $("#autoSaveCap");
+    if (cap) { cap.textContent = t("autoSaved") + " " + new Date().toLocaleTimeString(LANG === "ko" ? "ko-KR" : "en-US", { hour: "2-digit", minute: "2-digit" }); }
+  }, 350);
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2000);
+}
+
+/* ---------- zoom ---------- */
+let zoom = null; // null = fit
+function applyZoom() {
+  const scroll = $("#previewScroll"), stage = $("#stage"), sheet = $("#sheet");
+  if (!scroll || !stage || !sheet) return;
+  const avail = Math.max(240, scroll.clientWidth - 36);
+  const fit = Math.min(1, avail / A4.w);
+  const scale = zoom == null ? fit : zoom;
+  stage.style.width = (A4.w * scale) + "px";
+  stage.style.transformOrigin = "top left";
+  stage.style.transform = "scale(" + scale + ")";
+  stage.style.height = (sheet.offsetHeight * scale) + "px";
+  stage.style.marginBottom = "0";
+  const zv = $("#zVal"); if (zv) zv.textContent = Math.round(scale * 100) + "%";
+}
+
+/* ---------- stamp ---------- */
+function renderStampPrev() {
+  const box = $("#stampPrev");
+  const has = !!state.supplier.stamp;
+  box.innerHTML = has ? '<img src="' + state.supplier.stamp + '" alt="">'
+                      : '<span class="ph">' + esc(t("stampNone")) + '</span>';
+  $("#btnStampDel").hidden = !has;
+}
+
+/* ---------- events ---------- */
+function bind() {
+  // generic bound fields
+  document.addEventListener("input", e => {
+    const el = e.target;
+    if (!(el instanceof HTMLElement)) return;
+    if (el.dataset && el.dataset.bind) {
+      let v = el.value;
+      if (el.dataset.format === "bizno") v = v.replace(/\D/g, "").slice(0, 10).replace(/^(\d{3})(\d{0,2})(\d{0,5})$/, (m, a, b, c) => c ? a + "-" + b + "-" + c : (b ? a + "-" + b : a));
+      setByPath(el.dataset.bind, v);
+      if (el.dataset.format === "bizno" && el.value !== v) el.value = v;
+      renderSheet(); autosave();
+    }
+  });
+
+  // doc type
+  $("#docSwitch").addEventListener("click", e => {
+    const b = e.target.closest("button[data-doctype]"); if (!b) return;
+    state.docType = b.dataset.doctype; syncEditorFromState(); renderSheet(); autosave();
+  });
+  // language
+  $("#langSwitch").addEventListener("click", e => {
+    const b = e.target.closest("button[data-lang]"); if (!b) return;
+    setLang(b.dataset.lang);
+  });
+  // VAT
+  $("#vatSwitch").addEventListener("click", e => {
+    const b = e.target.closest("button[data-vat]"); if (!b) return;
+    state.vatMode = b.dataset.vat;
+    $$("#vatSwitch button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.vat === state.vatMode)));
+    renderSheet(); autosave();
+  });
+  // discount
+  $("#discMode").addEventListener("change", e => { state.discount.mode = e.target.value; renderSheet(); autosave(); });
+  $("#discValue").addEventListener("input", e => { state.discount.value = parseNum(e.target.value); renderSheet(); autosave(); });
+
+  // items
+  $("#itemEditor").addEventListener("input", e => {
+    const row = e.target.closest(".item-row"); if (!row) return;
+    const idx = Number(row.dataset.idx); const field = e.target.dataset.item; if (!field) return;
+    state.items[idx][field] = (field === "qty" || field === "price") ? e.target.value : e.target.value;
+    updateRowAmount(row, idx); renderSheet(); autosave();
+  });
+  $("#itemEditor").addEventListener("click", e => {
+    const del = e.target.closest("[data-del]"); if (!del) return;
+    const idx = Number(del.dataset.del);
+    if (state.items.length <= 1) { state.items = [emptyItem()]; }
+    else { state.items.splice(idx, 1); }
+    renderItems(); renderSheet(); autosave();
+  });
+  $("#btnAddItem").addEventListener("click", () => {
+    state.items.push(emptyItem()); renderItems(); renderSheet(); autosave();
+    const rows = $$("#itemEditor .item-row"); const last = rows[rows.length - 1];
+    if (last) $("input[data-item='name']", last).focus();
+  });
+  $("#btnSaveItems").addEventListener("click", () => {
+    const filled = state.items.filter(i => i.name || parseNum(i.price));
+    if (!filled.length) { toast(t("needItems")); return; }
+    const list = readJSON(LS_ITEMSETS, []);
+    const base = (filled[0].name || (LANG === "ko" ? "품목" : "Item")).slice(0, 18);
+    const label = base + (filled.length > 1 ? (LANG === "ko" ? " 외 " + (filled.length - 1) : " +" + (filled.length - 1)) : "");
+    list.unshift({ label, items: JSON.parse(JSON.stringify(filled)) });
+    writeJSON(LS_ITEMSETS, list.slice(0, 8));
+    renderItemPresets(); toast(t("toastItems"));
+  });
+
+  // item presets
+  $("#itemPresets").addEventListener("click", e => {
+    const del = e.target.closest("[data-del-set]");
+    if (del) { const list = readJSON(LS_ITEMSETS, []); list.splice(Number(del.dataset.del), 1); writeJSON(LS_ITEMSETS, list); renderItemPresets(); toast(t("toastDeleted")); return; }
+    const load = e.target.closest("[data-load-set]");
+    if (load) {
+      const list = readJSON(LS_ITEMSETS, []); const set = list[Number(load.dataset.loadSet)];
+      if (set) { state.items = JSON.parse(JSON.stringify(set.items)); renderItems(); renderSheet(); autosave(); toast(set.label); }
+    }
+  });
+
+  // supplier presets
+  $("#btnSaveSupplier").addEventListener("click", () => {
+    if (!state.supplier.name && !state.supplier.bizNo) { toast(LANG === "ko" ? "상호를 먼저 입력해 주세요" : "Enter a company name first"); return; }
+    const list = readJSON(LS_SUPPLIERS, []);
+    const label = state.supplier.name + (state.supplier.ceo ? " / " + state.supplier.ceo : "");
+    const data = JSON.parse(JSON.stringify(state.supplier));
+    const i = list.findIndex(x => x.label === label);
+    if (i >= 0) list[i] = { label, data }; else list.unshift({ label, data });
+    writeJSON(LS_SUPPLIERS, list.slice(0, 8)); renderSupplierPresets(); toast(t("toastSupplier"));
+  });
+  $("#supplierPresets").addEventListener("click", e => {
+    const del = e.target.closest("[data-del-sup]");
+    if (del) { const list = readJSON(LS_SUPPLIERS, []); list.splice(Number(del.dataset.del), 1); writeJSON(LS_SUPPLIERS, list); renderSupplierPresets(); toast(t("toastDeleted")); return; }
+    const load = e.target.closest("[data-load-sup]");
+    if (load) {
+      const list = readJSON(LS_SUPPLIERS, []); const s = list[Number(load.dataset.loadSup)];
+      if (s) { const keepStamp = state.supplier.stamp, keepOp = state.supplier.stampOpacity;
+        state.supplier = Object.assign({}, s.data); if (keepStamp) { state.supplier.stamp = keepStamp; state.supplier.stampOpacity = keepOp; }
+        syncEditorFromState(); renderSheet(); autosave(); toast(s.label); }
+    }
+  });
+  $("#btnCopySupplier").addEventListener("click", () => {
+    const s = state.supplier;
+    state.client = { name: s.name, contact: s.ceo, bizNo: s.bizNo, addr: s.addr, tel: s.tel, email: s.email };
+    syncEditorFromState(); renderSheet(); autosave(); toast(t("toastCopied"));
+  });
+
+  // stamp
+  $("#btnStamp").addEventListener("click", () => $("#stampFile").click());
+  $("#stampFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { toast(t("stampBad")); e.target.value = ""; return; }
+    if (f.size > 2 * 1024 * 1024) { toast(t("stampBig")); e.target.value = ""; return; }
+    const r = new FileReader();
+    r.onload = () => { state.supplier.stamp = String(r.result); renderStampPrev(); renderSheet(); autosave(); };
+    r.readAsDataURL(f);
+    e.target.value = "";
+  });
+  $("#btnStampDel").addEventListener("click", () => { state.supplier.stamp = ""; renderStampPrev(); renderSheet(); autosave(); });
+  $("#stampOpacity").addEventListener("input", e => { state.supplier.stampOpacity = Number(e.target.value); renderSheet(); autosave(); });
+
+  // zoom
+  $("#zIn").addEventListener("click", () => { const cur = zoom == null ? getFit() : zoom; zoom = Math.min(1.6, Math.round((cur + 0.1) * 10) / 10); applyZoom(); });
+  $("#zOut").addEventListener("click", () => { const cur = zoom == null ? getFit() : zoom; zoom = Math.max(0.3, Math.round((cur - 0.1) * 10) / 10); applyZoom(); });
+  $("#zFit").addEventListener("click", () => { zoom = null; applyZoom(); });
+
+  // demo / reset / print
+  $("#btnDemo").addEventListener("click", () => { state = demoState(); syncEditorFromState(); renderItems(); renderSheet(); autosave(); applyZoom(); toast(t("toastDemo")); });
+  $("#btnReset").addEventListener("click", () => {
+    if (!confirm(LANG === "ko" ? "입력한 내용을 모두 지우고 처음 상태로 돌아갑니다. 계속할까요?" : "Clear everything and start over?")) return;
+    state = defaultState(); syncEditorFromState(); renderItems(); renderSheet(); autosave(); toast(t("toastReset"));
+  });
+  $("#btnPrint").addEventListener("click", () => window.print());
+
+  // mobile tabs
+  $("#tabs").addEventListener("click", e => {
+    const b = e.target.closest("button[data-tab]"); if (!b) return;
+    document.body.dataset.tab = b.dataset.tab;
+    $$("#tabs button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.tab === b.dataset.tab)));
+    if (b.dataset.tab === "preview") setTimeout(applyZoom, 30);
+  });
+
+  // resize
+  let rt = null;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(applyZoom, 120); });
+
+  // keyboard: Ctrl/Cmd+Enter adds an item
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); state.items.push(emptyItem()); renderItems(); renderSheet(); autosave(); }
+  });
+}
+function getFit() {
+  const scroll = $("#previewScroll");
+  const avail = Math.max(240, (scroll ? scroll.clientWidth : A4.w) - 36);
+  return Math.min(1, avail / A4.w);
+}
+
+/* ---------- language ---------- */
+function setLang(lang) {
+  LANG = lang === "en" ? "en" : "ko";
+  state.lang = LANG;
+  document.documentElement.lang = LANG;
+  document.body.dataset.lang = LANG;
+  $$("#langSwitch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
+  $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  // rebuild dynamic parts whose text depends on language
+  syncEditorFromState();
+  renderItems(); renderSupplierPresets(); renderItemPresets(); renderSheet(); autosave();
+}
+
+/* ---------- init ---------- */
+function init() {
+  const saved = readJSON(LS_STATE, null);
+  state = saved || defaultState();
+  if (!state.items || !state.items.length) state.items = [emptyItem()];
+  LANG = state.lang === "en" ? "en" : "ko";
+  bind();
+  setLang(LANG);
+  applyZoom();
+  setTimeout(applyZoom, 200);
+  window.addEventListener("load", applyZoom);
+}
+init();
+</script>
+</body>
+</html>
