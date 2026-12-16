@@ -227,14 +227,12 @@ input[type="range"]{width:110px}
 
 /* ---------- print ---------- */
 @page{size:A4;margin:0}
+#printRoot{display:none}
 @media print{
   html,body{background:#fff !important}
-  .app-header,.panel,.preview-toolbar,.pro-strip,.pro-card,.mobile-tabs,.toast,.cta-back{display:none !important}
-  .app{display:block;min-height:0}
-  .preview{position:static;height:auto;display:block}
-  .preview-scroll{overflow:visible;padding:0;display:block}
-  .stage{transform:none !important;width:auto !important;height:auto !important}
-  .sheet{box-shadow:none;transform:none !important;width:210mm;min-height:297mm;margin:0;page-break-after:always}
+  .app-header,.panel,.preview,.preview-toolbar,.pro-strip,.pro-card,.mobile-tabs,.toast,.cta-back{display:none !important}
+  #printRoot{display:block !important}
+  #printRoot .sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;transform:none !important}
   .items{page-break-inside:auto}
   .items thead{display:table-header-group}
   .items tr{page-break-inside:avoid}
@@ -431,6 +429,7 @@ input[type="range"]{width:110px}
 </main>
 
 <div class="toast" id="toast"></div>
+<div id="printRoot"></div>
 
 <div class="cta-back" id="ctaModal" role="dialog" aria-modal="true" aria-labelledby="ctaTitle" hidden>
   <div class="cta-box">
@@ -944,6 +943,18 @@ function openCta() {
   $("#ctaClose").focus();
 }
 function closeCta() { const m = $("#ctaModal"); if (m) m.hidden = true; }
+
+/* 인쇄할 때는 화면 레이아 산 밖의 전용 영역에 서식을 복제해 인쇄한다. */
+function syncPrintRoot() {
+  const root = $("#printRoot");
+  const sheet = $("#sheet");
+  if (!root || !sheet) return;
+  root.innerHTML = "";
+  const clone = sheet.cloneNode(true);
+  clone.removeAttribute("id");
+  root.appendChild(clone);
+}
+window.addEventListener("beforeprint", syncPrintRoot);
 function wireMonetize() {
   $$("[data-cta]").forEach(b => b.addEventListener("click", openCta));
   const modal = $("#ctaModal"); if (!modal) return;
@@ -1117,7 +1128,7 @@ function bind() {
     if (!confirm(LANG === "ko" ? "입력한 내용을 모두 지우고 처음 상태로 돌아갑니다. 계속할까요?" : "Clear everything and start over?")) return;
     state = defaultState(); syncEditorFromState(); renderItems(); renderSheet(); autosave(); toast(t("toastReset"));
   });
-  $("#btnPrint").addEventListener("click", () => window.print());
+  $("#btnPrint").addEventListener("click", () => { syncPrintRoot(); setTimeout(() => window.print(), 30); });
 
   // mobile tabs
   $("#tabs").addEventListener("click", e => {
