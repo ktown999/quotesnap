@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QuoteSnap — 1분 견적서 · 거래명세서</title>
 <meta name="description" content="소상공인·프리랜서·1인 셀러를 위한 견적서·거래명세서 PDF 즉시 생성기. 브라우저에서만 동작하고 서버로 아무것도 보내지 않습니다.">
+<link rel="canonical" href="https://ktown999.github.io/quotesnap/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QuoteSnap">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="QuoteSnap — 1분 견적서 · 거래명세서">
+<meta property="og:description" content="소상공인·프리랜서·1인 셀러를 위한 견적서·거래명세서 PDF 즉시 생성기. 브라우저에서만 동작하고 서버로 아무것도 보내지 않습니다.">
+<meta property="og:url" content="https://ktown999.github.io/quotesnap/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="QuoteSnap — 1분 견적서 · 거래명세서">
+<meta name="twitter:description" content="브라우저에서 1분 만에 견적서·거래명세서 PDF를 만드는 무료 도구.">
+<meta name="theme-color" content="#2563eb">
 <style>
 :root{
   --ink:#111827; --ink-2:#374151; --muted:#6b7280; --line:#e5e7eb; --line-2:#d1d5db;
@@ -107,6 +119,32 @@ input[type="range"]{width:110px}
   padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:.18s;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ---------- Pro CTA · share · modal ---------- */
+.pro-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 14px;background:linear-gradient(90deg,#eff6ff,#f5f3ff 60%,#eff6ff);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.pro-strip .ps-kicker{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--accent-2);background:#fff;border:1px solid #c7d2fe;border-radius:999px;padding:2px 8px}
+.pro-strip .ps-txt{flex:1;min-width:160px;font-weight:600}
+.pro-strip .btn{padding:5px 10px;font-size:12px;border-radius:8px}
+.pro-card{background:linear-gradient(120deg,#fff,#eff6ff 70%,#fff);border:1px solid #bfdbfe;border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 14px;margin-top:14px}
+.pro-card .pc-kicker{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--accent-2);background:#fff;border:1px solid #c7d2fe;border-radius:999px;padding:2px 8px;margin-bottom:7px}
+.pro-card b{display:block;font-size:13.5px;color:var(--ink);letter-spacing:-.01em;margin-bottom:4px}
+.pro-card p{font-size:11.5px;color:var(--muted);line-height:1.6;margin:0 0 10px}
+.pro-card .btn{padding:7px 11px;font-size:12.5px}
+.preview-toolbar .tb-share{margin-left:auto;display:flex;gap:4px;align-items:center}
+.cta-back{position:fixed;inset:0;background:rgba(17,24,39,.58);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:95;padding:20px}
+.cta-back[hidden]{display:none}
+.cta-box{position:relative;background:#fff;border-radius:18px;max-width:470px;width:100%;padding:24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);border:1px solid var(--line)}
+.cta-box .cta-x{position:absolute;right:12px;top:12px;border:1px solid var(--line);background:#f3f4f6;color:var(--muted);width:30px;height:30px;border-radius:9px;font-size:13px;font-weight:800;display:grid;place-items:center;cursor:pointer}
+.cta-box .cta-x:hover{color:var(--ink)}
+.cta-box .cta-kicker{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--accent-2);background:var(--accent-weak);border-radius:999px;padding:4px 10px;margin-bottom:10px}
+.cta-box h3{font-size:19px;letter-spacing:-.02em;margin:0 0 8px;color:var(--ink)}
+.cta-box .cta-desc{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin:0 0 15px}
+.cta-mail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:11px;background:#f8fafc;padding:8px 9px 8px 12px;margin-bottom:13px}
+.cta-mail .cta-email{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;font-weight:700;color:var(--ink);flex:1;min-width:170px;user-select:all}
+.cta-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cta-actions .btn{flex:1;min-width:130px;justify-content:center;padding:10px 12px;font-size:13px}
+.cta-fine{font-size:11.5px;color:var(--muted);margin:12px 0 0;line-height:1.55}
+@media (max-width:720px){.cta-back{padding:14px}.cta-box{padding:20px}}
+
 /* mobile tabs */
 .mobile-tabs{display:none}
 
@@ -191,7 +229,7 @@ input[type="range"]{width:110px}
 @page{size:A4;margin:0}
 @media print{
   html,body{background:#fff !important}
-  .app-header,.panel,.preview-toolbar,.mobile-tabs,.toast{display:none !important}
+  .app-header,.panel,.preview-toolbar,.pro-strip,.pro-card,.mobile-tabs,.toast,.cta-back{display:none !important}
   .app{display:block;min-height:0}
   .preview{position:static;height:auto;display:block}
   .preview-scroll{overflow:visible;padding:0;display:block}
@@ -221,6 +259,7 @@ input[type="range"]{width:110px}
     <button class="btn" id="btnDemo" data-i18n="demo">예시 채우기</button>
     <button class="btn" id="btnReset" data-i18n="reset">초기화</button>
     <button class="btn primary" id="btnPrint" data-i18n="print">PDF로 저장</button>
+    <button class="btn" type="button" data-cta="pro" data-i18n="proCtaBtn" style="border-color:#bfdbfe;background:#eff6ff;color:var(--accent-2)">Pro 문의</button>
   </div>
 </header>
 
@@ -358,6 +397,12 @@ input[type="range"]{width:110px}
     <p class="mini" style="text-align:center;margin:16px 0 0;opacity:.8" data-i18n="privacy">
       모든 입력은 이 브라우저 안에만 저장됩니다. 서버로 전송되지 않습니다.
     </p>
+    <div class="pro-card">
+      <span class="pc-kicker" data-i18n="proCardKicker">PRO · 견적서 업그레이드</span>
+      <b data-i18n="proCardTitle">로고·세금계산서 연동 Pro 견적서</b>
+      <p data-i18n="proCardDesc">내 로고를 넣은 브랜드 견적서, 전자세금계산서 작성용 항목 내보내기, 여러 견적 템플릿을 준비 중입니다. 지금은 사전 예약을 받고 있습니다.</p>
+      <button class="btn primary" type="button" data-cta="pro" data-i18n="proCardBtn">Pro 사전 예약·문의</button>
+    </div>
   </aside>
 
   <section class="preview">
@@ -369,6 +414,15 @@ input[type="range"]{width:110px}
       </div>
       <button class="btn ghost" id="zFit" data-i18n="fit" style="padding:4px 8px">화면 맞춤</button>
       <span class="hint" data-i18n="printHint">A4 210×297mm · 인쇄 대화상자에서 'PDF로 저장'을 고르세요</span>
+      <div class="tb-share">
+        <button class="btn ghost" id="btnCopyTool" type="button" data-i18n="shareCopy" style="padding:4px 8px">도구 링크 복사</button>
+        <button class="btn ghost" id="btnShareTool" type="button" data-i18n="shareBtn" style="padding:4px 8px">공유</button>
+      </div>
+    </div>
+    <div class="pro-strip" id="proStrip">
+      <span class="ps-kicker">PRO</span>
+      <span class="ps-txt" data-i18n="proStrip">로고·세금계산서 연동 Pro 견적서 — 사전 예약·문의하기</span>
+      <button class="btn primary" type="button" data-cta="pro" data-i18n="proStripBtn">Pro 문의</button>
     </div>
     <div class="preview-scroll" id="previewScroll">
       <div class="stage" id="stage"><div class="sheet" id="sheet"></div></div>
@@ -377,6 +431,25 @@ input[type="range"]{width:110px}
 </main>
 
 <div class="toast" id="toast"></div>
+
+<div class="cta-back" id="ctaModal" role="dialog" aria-modal="true" aria-labelledby="ctaTitle" hidden>
+  <div class="cta-box">
+    <button class="cta-x" type="button" id="ctaCloseX" aria-label="닫기">✕</button>
+    <span class="cta-kicker" id="ctaKicker">PRO · 로고·세금계산서 연동</span>
+    <h3 id="ctaTitle">QuoteSnap Pro 견적서 사전 예약</h3>
+    <p class="cta-desc" id="ctaDesc"></p>
+    <div class="cta-mail">
+      <span class="cta-email" id="ctaEmail">xxxu010@naver.com</span>
+      <button class="btn primary" type="button" id="ctaCopyEmail">이메일 복사</button>
+    </div>
+    <div class="cta-actions">
+      <a class="btn primary" id="ctaMailto" href="mailto:xxxu010@naver.com">문의 메일 작성</a>
+      <a class="btn" id="ctaCheckout" href="#" target="_blank" rel="noopener" hidden>바로 시작하기</a>
+      <button class="btn" type="button" id="ctaClose">닫기</button>
+    </div>
+    <p class="cta-fine" id="ctaFine"></p>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -430,7 +503,22 @@ const I18N = {
     toastDemo:"예시 내용을 채웠습니다", stampBig:"이미지가 너무 큽니다(2MB 이하)", stampBad:"이미지 파일이 아닙니다",
     autoSaved:"자동 저장", needItems:"품목이 비어 있습니다. 그래도 저장할까요?",
     dayUnit:"일", validSuffix:"까지", quoteFoot:"본 견적서는 발행일로부터 {n}일간 유효합니다.",
-    statementFoot:"위와 같이 거래하였음을 확인합니다."
+    statementFoot:"위와 같이 거래하였음을 확인합니다.",
+    proCtaBtn:"Pro 문의",
+    proCardKicker:"PRO · 견적서 업그레이드",
+    proCardTitle:"로고·세금계산서 연동 Pro 견적서",
+    proCardDesc:"내 로고를 넣은 브랜드 견적서, 전자세금계산서 작성용 항목 내보내기, 여러 견적 템플릿을 준비 중입니다. 지금은 사전 예약을 받고 있습니다.",
+    proCardBtn:"Pro 사전 예약·문의",
+    proStrip:"로고·세금계산서 연동 Pro 견적서 — 사전 예약·문의하기",
+    proStripBtn:"Pro 문의",
+    shareCopy:"도구 링크 복사", shareBtn:"공유", shareCopied:"도구 링크를 복사했습니다.", shareText:"1분 만에 견적서·거래명세서 PDF — QuoteSnap",
+    ctaKickerPro:"PRO · 로고·세금계산서 연동",
+    ctaTitlePro:"QuoteSnap Pro 견적서 사전 예약",
+    ctaDescPro:"로고를 넣은 브랜드 견적서, 세금계산서 연동, 여러 견적 템플릿을 준비 중입니다. 아래 이메일로 문의하시면 영업일 기준 1일 안에 답장드립니다.",
+    ctaSubject:"[QuoteSnap] Pro 견적서 사전 예약 문의",
+    ctaBody:"안녕하세요, QuoteSnap Pro 견적서를 문의합니다.\n\n· 상호 / 이름:\n· 업종:\n· 원하는 기능(로고, 세금계산서 연동 등):\n\n감사합니다.",
+    ctaEmailCopy:"이메일 복사", ctaEmailCopied:"복사됨 ✓", ctaMailto:"문의 메일 작성", ctaCheckout:"바로 시작하기", ctaClose:"닫기",
+    ctaFine:"무료 견적서 작성 기능은 그대로 유지됩니다. 지금은 사전 예약만 받으며 결제되지 않습니다."
   },
   en: {
     docQuote:"Quotation", docStatement:"Statement",
@@ -469,7 +557,22 @@ const I18N = {
     toastDemo:"Sample data loaded", stampBig:"Image too large (max 2MB)", stampBad:"Not an image file",
     autoSaved:"auto-saved", needItems:"No items yet.",
     dayUnit:"days", validSuffix:"", quoteFoot:"This quotation is valid for {n} days from the issue date.",
-    statementFoot:"The parties confirm the transaction above."
+    statementFoot:"The parties confirm the transaction above.",
+    proCtaBtn:"Pro inquiry",
+    proCardKicker:"PRO · QUOTE UPGRADE",
+    proCardTitle:"Pro quotes with logo & tax-invoice export",
+    proCardDesc:"Branded quotes with your logo, line-item export for Korean e-tax invoices and saved quote templates are on the way. Pre-registration is open now.",
+    proCardBtn:"Join the Pro waitlist",
+    proStrip:"Pro quotes with logo & tax-invoice export — join the waitlist",
+    proStripBtn:"Pro inquiry",
+    shareCopy:"Copy tool link", shareBtn:"Share", shareCopied:"Tool link copied.", shareText:"Quotes and statements as PDF in one minute — QuoteSnap",
+    ctaKickerPro:"PRO · LOGO & TAX INVOICE",
+    ctaTitlePro:"QuoteSnap Pro quote — pre-registration",
+    ctaDescPro:"Branded quotes with your logo, tax-invoice integration and saved quote templates are in preparation. Email us and we will reply within one business day.",
+    ctaSubject:"[QuoteSnap] Pro quote pre-registration",
+    ctaBody:"Hello, I am interested in QuoteSnap Pro.\n\n· Company / name:\n· Business type:\n· Features I need (logo, tax invoice export, etc.):\n\nThank you.",
+    ctaEmailCopy:"Copy email", ctaEmailCopied:"Copied ✓", ctaMailto:"Write an email", ctaCheckout:"Continue", ctaClose:"Close",
+    ctaFine:"The free quote builder stays as it is. Pre-registration only — nothing is charged now."
   }
 };
 let LANG = "ko";
@@ -804,6 +907,62 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("on"), 2000);
 }
 
+/* ---------- 수익화 CTA 설정 ----------
+   결제·상품 링크가 확정되면 CHECKOUT_URL만 바꾸면 됩니다.
+   비워 두면 문의 모달(이메일 복사 + mailto)로 안내합니다. */
+const CTA_CONFIG = {
+  CHECKOUT_URL: "",
+  CONTACT_EMAIL: "xxxu010@naver.com",
+  TOOL_URL: "https://ktown999.github.io/quotesnap/"
+};
+function copyPlain(text, okMsg) {
+  function done() { toast(okMsg || t("shareCopied")); }
+  function fallback() {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { toast(LANG === "ko" ? "복사가 막혀 있습니다. 길게 눌러 직접 복사해 주세요." : "Copy is blocked — press and hold to copy."); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+function openCta() {
+  $("#ctaKicker").textContent = t("ctaKickerPro");
+  $("#ctaTitle").textContent = t("ctaTitlePro");
+  $("#ctaDesc").textContent = t("ctaDescPro");
+  $("#ctaEmail").textContent = CTA_CONFIG.CONTACT_EMAIL;
+  $("#ctaCopyEmail").textContent = t("ctaEmailCopy");
+  $("#ctaMailto").textContent = t("ctaMailto");
+  $("#ctaCheckout").textContent = t("ctaCheckout");
+  $("#ctaClose").textContent = t("ctaClose");
+  $("#ctaFine").textContent = t("ctaFine");
+  $("#ctaMailto").setAttribute("href", "mailto:" + CTA_CONFIG.CONTACT_EMAIL + "?subject=" + encodeURIComponent(t("ctaSubject")) + "&body=" + encodeURIComponent(t("ctaBody")));
+  const co = $("#ctaCheckout");
+  if (CTA_CONFIG.CHECKOUT_URL) { co.hidden = false; co.setAttribute("href", CTA_CONFIG.CHECKOUT_URL); } else co.hidden = true;
+  $("#ctaModal").hidden = false;
+  $("#ctaClose").focus();
+}
+function closeCta() { const m = $("#ctaModal"); if (m) m.hidden = true; }
+function wireMonetize() {
+  $$("[data-cta]").forEach(b => b.addEventListener("click", openCta));
+  const modal = $("#ctaModal"); if (!modal) return;
+  $("#ctaClose").addEventListener("click", closeCta);
+  $("#ctaCloseX").addEventListener("click", closeCta);
+  modal.addEventListener("click", e => { if (e.target === modal) closeCta(); });
+  $("#ctaCopyEmail").addEventListener("click", () => {
+    copyPlain(CTA_CONFIG.CONTACT_EMAIL, CTA_CONFIG.CONTACT_EMAIL + " · " + t("ctaEmailCopied"));
+    const btn = $("#ctaCopyEmail"); btn.textContent = t("ctaEmailCopied");
+    setTimeout(() => { btn.textContent = t("ctaEmailCopy"); }, 1600);
+  });
+  const copyBtn = $("#btnCopyTool"); if (copyBtn) copyBtn.addEventListener("click", () => copyPlain(CTA_CONFIG.TOOL_URL, t("shareCopied")));
+  const shareBtn = $("#btnShareTool"); if (shareBtn) shareBtn.addEventListener("click", () => {
+    if (navigator.share) navigator.share({ title: "QuoteSnap", text: t("shareText"), url: CTA_CONFIG.TOOL_URL }).catch(() => {});
+    else copyPlain(CTA_CONFIG.TOOL_URL, t("shareCopied"));
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeCta(); });
+}
+
 /* ---------- zoom ---------- */
 let zoom = null; // null = fit
 function applyZoom() {
@@ -976,6 +1135,8 @@ function bind() {
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); state.items.push(emptyItem()); renderItems(); renderSheet(); autosave(); }
   });
+
+  wireMonetize();
 }
 function getFit() {
   const scroll = $("#previewScroll");
