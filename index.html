@@ -143,6 +143,13 @@ input[type="range"]{width:110px}
 .cta-actions{display:flex;gap:8px;flex-wrap:wrap}
 .cta-actions .btn{flex:1;min-width:130px;justify-content:center;padding:10px 12px;font-size:13px}
 .cta-fine{font-size:11.5px;color:var(--muted);margin:12px 0 0;line-height:1.55}
+.cta-brand{font-size:11.5px;color:var(--muted);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);line-height:1.6}
+.cta-brand b{color:var(--ink-2);font-weight:700}
+.brand-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:3px;font-size:11px;color:#9ca3af;line-height:1.55}
+.brand-foot b{color:var(--ink-2);font-size:11.5px;letter-spacing:.02em}
+.brand-foot a{color:var(--muted);text-decoration:none}
+.brand-foot a:hover{color:var(--accent)}
+.brand-foot .brand-contact{font-weight:600}
 @media (max-width:720px){.cta-back{padding:14px}.cta-box{padding:20px}}
 
 /* mobile tabs */
@@ -230,9 +237,9 @@ input[type="range"]{width:110px}
 #printRoot{display:none}
 @media print{
   html,body{background:#fff !important}
-  .app-header,.panel,.preview,.preview-toolbar,.pro-strip,.pro-card,.mobile-tabs,.toast,.cta-back{display:none !important}
+  .app-header,.panel,.preview,.preview-toolbar,.pro-strip,.pro-card,.brand-foot,.mobile-tabs,.toast,.cta-back{display:none !important}
   #printRoot{display:block !important}
-  #printRoot .sheet{width:210mm;min-height:297mm;margin:0;box-shadow:none;transform:none !important}
+  #printRoot .sheet{width:210mm;min-height:0;margin:0;box-shadow:none;transform:none !important}
   .items{page-break-inside:auto}
   .items thead{display:table-header-group}
   .items tr{page-break-inside:avoid}
@@ -401,6 +408,11 @@ input[type="range"]{width:110px}
       <p data-i18n="proCardDesc">내 로고를 넣은 브랜드 견적서, 전자세금계산서 작성용 항목 내보내기, 여러 견적 템플릿을 준비 중입니다. 지금은 사전 예약을 받고 있습니다.</p>
       <button class="btn primary" type="button" data-cta="pro" data-i18n="proCardBtn">Pro 사전 예약·문의</button>
     </div>
+    <div class="brand-foot">
+      <b>코어브릿지 COREBRIDGE</b>
+      <span data-i18n="brandSlogan">대표님과 시장을 이어주는 핵심 파트너, 코어브릿지가 끝까지 책임지고 함께하겠습니다.</span>
+      <span class="brand-contact">대표 <a href="tel:01022202409">010-2220-2409</a> · <a href="mailto:xxxu010@naver.com">xxxu010@naver.com</a></span>
+    </div>
   </aside>
 
   <section class="preview">
@@ -447,6 +459,7 @@ input[type="range"]{width:110px}
       <button class="btn" type="button" id="ctaClose">닫기</button>
     </div>
     <p class="cta-fine" id="ctaFine"></p>
+    <p class="cta-brand"><b>코어브릿지 COREBRIDGE</b> · 대표 <a href="tel:01022202409">010-2220-2409</a> · <a href="mailto:xxxu010@naver.com">xxxu010@naver.com</a></p>
   </div>
 </div>
 
@@ -517,7 +530,8 @@ const I18N = {
     ctaSubject:"[QuoteSnap] Pro 견적서 사전 예약 문의",
     ctaBody:"안녕하세요, QuoteSnap Pro 견적서를 문의합니다.\n\n· 상호 / 이름:\n· 업종:\n· 원하는 기능(로고, 세금계산서 연동 등):\n\n감사합니다.",
     ctaEmailCopy:"이메일 복사", ctaEmailCopied:"복사됨 ✓", ctaMailto:"문의 메일 작성", ctaCheckout:"바로 시작하기", ctaClose:"닫기",
-    ctaFine:"무료 견적서 작성 기능은 그대로 유지됩니다. 지금은 사전 예약만 받으며 결제되지 않습니다."
+    ctaFine:"무료 견적서 작성 기능은 그대로 유지됩니다. 지금은 사전 예약만 받으며 결제되지 않습니다.",
+    brandSlogan:"대표님과 시장을 이어주는 핵심 파트너, 코어브릿지가 끝까지 책임지고 함께하겠습니다."
   },
   en: {
     docQuote:"Quotation", docStatement:"Statement",
@@ -571,7 +585,8 @@ const I18N = {
     ctaSubject:"[QuoteSnap] Pro quote pre-registration",
     ctaBody:"Hello, I am interested in QuoteSnap Pro.\n\n· Company / name:\n· Business type:\n· Features I need (logo, tax invoice export, etc.):\n\nThank you.",
     ctaEmailCopy:"Copy email", ctaEmailCopied:"Copied ✓", ctaMailto:"Write an email", ctaCheckout:"Continue", ctaClose:"Close",
-    ctaFine:"The free quote builder stays as it is. Pre-registration only — nothing is charged now."
+    ctaFine:"The free quote builder stays as it is. Pre-registration only — nothing is charged now.",
+    brandSlogan:"COREBRIDGE connects you with your market — and sees it through with you to the end."
   }
 };
 let LANG = "ko";
