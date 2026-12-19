@@ -272,6 +272,33 @@ input[type="range"]{width:110px}
 @media (min-width:700px){.cb-cta-btn{display:inline-block;width:auto;min-width:260px}}
 @media print{.cb-cta{display:none !important}}
 </style>
+<!-- QuoteSnap QA 보완 (2026-12-19) — 첫 화면 안내·FAQ·모바일 12px/40px -->
+<style id="qs-qa-style">
+.qs-intro{border:1px solid #bfdbfe;background:linear-gradient(135deg,#f8fbff,#fff)}
+.qs-intro .body{padding:14px}
+.qs-eyebrow{display:inline-block;margin:0 0 6px;padding:3px 9px;border-radius:999px;background:#eef3ff;color:#1e4fd7;font-size:12px;font-weight:700}
+.qs-lead-title{margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#0f172a;word-break:keep-all;line-height:1.35}
+.qs-lead-desc{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:#334155;word-break:keep-all}
+.qs-steps{list-style:none;display:flex;gap:6px;margin:0 0 12px;padding:0;flex-wrap:wrap}
+.qs-steps li{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#1e293b;background:#fff;border:1px solid #dbe3f4;border-radius:10px;padding:6px 9px}
+.qs-steps b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1e4fd7;color:#fff;font-size:11px}
+.qs-intro-actions{display:flex;gap:8px;flex-wrap:wrap}
+.qs-faq .body{padding:4px 14px 10px}
+.qs-faq details{border-top:1px solid var(--line);padding:10px 0}
+.qs-faq details:first-of-type{border-top:0}
+.qs-faq summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#0f172a;line-height:1.5;padding:2px 0;min-height:30px}
+.qs-faq details p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#334155;word-break:keep-all}
+.panel .cb-cta-panel{display:none}
+@media (max-width:720px){
+  .panel .cb-cta-panel{display:block;margin:14px 0 0}
+  .field>span,.item-head,.item-head span,.mini,.cap,.brand-foot,.cb-cross,.brand-foot b,.pro-card p,.ps-kicker,.pc-kicker,.cta-fine,.cta-brand,.empty,.pill,.stamp-prev .ph,.qs-steps li>b,#btnCopySupplier{font-size:12px !important;line-height:1.45}
+  .btn,.app-header .btn,.seg button,.zoom button,.item-row .del,.cta-box .cta-x{min-height:40px}
+  .mobile-tabs button{min-height:44px}
+  .cta-box .cta-x{width:40px;height:40px}
+  .chip button{min-width:28px;height:28px}
+  .qs-lead-title{font-size:18px}
+}
+</style>
 </head>
 <body data-tab="edit" data-lang="ko">
 
@@ -301,6 +328,23 @@ input[type="range"]{width:110px}
 
 <main class="app">
   <aside class="panel" id="panel">
+
+    <section class="card qs-intro">
+      <div class="body">
+        <span class="qs-eyebrow" data-i18n="qsEyebrow">무료 · 가입 없음 · 서버 전송 없음</span>
+        <p class="qs-lead-title" data-i18n="qsLeadTitle">견적서·거래명세서, 1분이면 PDF로 끝</p>
+        <p class="qs-lead-desc" data-i18n="qsLeadDesc">상호와 품목을 입력하면 A4 견적서가 바로 나옵니다. 부가세·할인·한글 금액까지 자동으로 계산하고, 인쇄 창에서 ‘PDF로 저장’만 고르면 됩니다.</p>
+        <ol class="qs-steps">
+          <li><b>1</b><span data-i18n="qsStep1">공급자·받는 분 입력</span></li>
+          <li><b>2</b><span data-i18n="qsStep2">품목·단가 입력</span></li>
+          <li><b>3</b><span data-i18n="qsStep3">PDF로 저장</span></li>
+        </ol>
+        <div class="qs-intro-actions">
+          <button class="btn primary" type="button" id="btnIntroDemo" data-i18n="qsDemoBtn">예시로 먼저 해보기</button>
+          <a class="btn ghost" href="#faq" data-i18n="qsFaqLink">자주 묻는 질문</a>
+        </div>
+      </div>
+    </section>
 
     <section class="card">
       <h2><span class="dot"></span><span data-i18n="secDoc">문서 정보</span><span class="cap" id="autoSaveCap"></span></h2>
@@ -425,14 +469,33 @@ input[type="range"]{width:110px}
       </div>
     </section>
 
+    <section class="card qs-faq" id="faq">
+      <h2><span class="dot"></span><span data-i18n="faqTitle">자주 묻는 질문</span></h2>
+      <div class="body">
+        <details><summary data-i18n="faqQ1">무료인가요?</summary><p data-i18n="faqA1">네. 견적서 작성·인쇄·PDF 저장은 무료이고 가입도 필요 없습니다. 로고·세금계산서 연동 같은 Pro 기능만 별도로 준비 중입니다.</p></details>
+        <details><summary data-i18n="faqQ2">입력한 내용은 어디에 저장되나요?</summary><p data-i18n="faqA2">이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않고 인터넷이 끊겨도 그대로 동작합니다. 브라우저 데이터를 지우면 함께 사라지니, 남길 견적은 PDF로 저장해 두세요.</p></details>
+        <details><summary data-i18n="faqQ3">세금계산서 발행도 되나요?</summary><p data-i18n="faqA3">아니요. 이 도구는 견적서·거래명세서를 만드는 도구이고, 전자세금계산서 발행 기능은 없습니다. 발행은 홈택스에서 하시고, 이 화면의 품목·세액을 그대로 옮겨 적으시면 됩니다.</p></details>
+        <details><summary data-i18n="faqQ4">부가세 ‘10% 별도’와 ‘10% 포함’은 어떻게 다른가요?</summary><p data-i18n="faqA4">‘10% 별도’는 입력 단가에 부가세를 더해 합계를 계산합니다. ‘10% 포함’은 입력 단가에 부가세가 이미 들어 있다고 보고 공급가액을 역산합니다. 합계에서 반올림하므로 세금계산서와 1원 차이가 날 수 있습니다.</p></details>
+        <details><summary data-i18n="faqQ5">PDF로 저장하려면?</summary><p data-i18n="faqA5">‘PDF로 저장’을 누르고 인쇄 대화상자에서 대상을 ‘PDF로 저장’으로 고르세요. 모바일에서는 위의 ‘미리보기’ 탭에서 같은 버튼을 누르면 됩니다.</p></details>
+      </div>
+    </section>
+
     <p class="mini" style="text-align:center;margin:16px 0 0;opacity:.8" data-i18n="privacy">
       모든 입력은 이 브라우저 안에만 저장됩니다. 서버로 전송되지 않습니다.
     </p>
     <div class="pro-card">
       <span class="pc-kicker" data-i18n="proCardKicker">PRO · 견적서 업그레이드</span>
       <b data-i18n="proCardTitle">로고·세금계산서 연동 Pro 견적서</b>
-      <p data-i18n="proCardDesc">내 로고를 넣은 브랜드 견적서, 전자세금계산서 작성용 항목 내보내기, 여러 견적 템플릿을 준비 중입니다. 지금은 사전 예약을 받고 있습니다.</p>
+      <p data-i18n="proCardDesc">내 로고를 넣은 브랜드 견적서, 전자세금계산서 작성용 항목 내보내기, 여러 견적 템플릿을 준비 중입니다. 결제 연결 준비 중이라 지금은 이메일 예약만 받습니다.</p>
       <button class="btn primary" type="button" data-cta="pro" data-i18n="proCardBtn">Pro 사전 예약·문의</button>
+    </div>
+    <div class="cb-cta cb-cta-panel">
+      <span class="cb-cta-kicker">견적서 다음 장은 장부·세금</span>
+      <p class="cb-cta-title">견적서는 뽑았고, 세금은 아직입니다</p>
+      <p class="cb-cta-sub">1인사업자용 장부·세금·인보이스 세트입니다. HTML 앱과 엑셀 11시트를 함께 드리고, 설치·구독은 없습니다.</p>
+      <a class="cb-cta-btn" href="https://kmong.com/gig/933024" data-kmong-id="933024" target="_blank" rel="noopener">장부·세금 세트 보기 →</a>
+      <p class="cb-cta-trust">오픈 특가 9,000원부터 · 1일 이내 완료 · 크몽 안전결제</p>
+      <p class="cb-cta-alt">스마트스토어·쿠팡 셀러라면 → <a href="https://kmong.com/@%EC%BD%94%EC%96%B4%EB%B8%8C%EB%A6%BF%EC%A7%80" data-kmong-id="934341" target="_blank" rel="noopener">정산 마진 엑셀 (크몽 심사 중)</a></p>
     </div>
     <div class="brand-foot">
       <img class="brand-logo" src="corebridge_logo.png" alt="코어브릿지 COREBRIDGE 로고" width="55" height="40">
@@ -470,8 +533,8 @@ input[type="range"]{width:110px}
       <p class="cb-cta-title">견적서는 뽑았고, 세금은 아직입니다</p>
       <p class="cb-cta-sub">1인사업자용 장부·세금·인보이스 세트입니다. HTML 앱과 엑셀 11시트를 함께 드리고, 설치·구독은 없습니다.</p>
       <a class="cb-cta-btn" href="https://kmong.com/gig/933024" data-kmong-id="933024" target="_blank" rel="noopener">장부·세금 세트 보기 →</a>
-      <p class="cb-cta-trust">9,000원부터 · 1일 이내 완료 · 크몽 안전결제</p>
-      <p class="cb-cta-alt">스마트스토어·쿠팡 셀러라면 → <a href="https://kmong.com/@%EC%BD%94%EC%96%B4%EB%B8%8C%EB%A6%BF%EC%A7%80" data-kmong-id="934341" target="_blank" rel="noopener">정산 마진 엑셀 (심사 대기)</a></p>
+      <p class="cb-cta-trust">오픈 특가 9,000원부터 · 1일 이내 완료 · 크몽 안전결제</p>
+      <p class="cb-cta-alt">스마트스토어·쿠팡 셀러라면 → <a href="https://kmong.com/@%EC%BD%94%EC%96%B4%EB%B8%8C%EB%A6%BF%EC%A7%80" data-kmong-id="934341" target="_blank" rel="noopener">정산 마진 엑셀 (크몽 심사 중)</a></p>
     </div>
   </section>
 </main>
@@ -553,10 +616,26 @@ const I18N = {
     autoSaved:"자동 저장", needItems:"품목이 비어 있습니다. 그래도 저장할까요?",
     dayUnit:"일", validSuffix:"까지", quoteFoot:"본 견적서는 발행일로부터 {n}일간 유효합니다.",
     statementFoot:"위와 같이 거래하였음을 확인합니다.",
+    qsEyebrow:"무료 · 가입 없음 · 서버 전송 없음",
+    qsLeadTitle:"견적서·거래명세서, 1분이면 PDF로 끝",
+    qsLeadDesc:"상호와 품목을 입력하면 A4 견적서가 바로 나옵니다. 부가세·할인·한글 금액까지 자동으로 계산하고, 인쇄 창에서 ‘PDF로 저장’만 고르면 됩니다.",
+    qsStep1:"공급자·받는 분 입력", qsStep2:"품목·단가 입력", qsStep3:"PDF로 저장",
+    qsDemoBtn:"예시로 먼저 해보기", qsFaqLink:"자주 묻는 질문",
+    faqTitle:"자주 묻는 질문",
+    faqQ1:"무료인가요?",
+    faqA1:"네. 견적서 작성·인쇄·PDF 저장은 무료이고 가입도 필요 없습니다. 로고·세금계산서 연동 같은 Pro 기능만 별도로 준비 중입니다.",
+    faqQ2:"입력한 내용은 어디에 저장되나요?",
+    faqA2:"이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않고 인터넷이 끊겨도 그대로 동작합니다. 브라우저 데이터를 지우면 함께 사라지니, 남길 견적은 PDF로 저장해 두세요.",
+    faqQ3:"세금계산서 발행도 되나요?",
+    faqA3:"아니요. 이 도구는 견적서·거래명세서를 만드는 도구이고, 전자세금계산서 발행 기능은 없습니다. 발행은 홈택스에서 하시고, 이 화면의 품목·세액을 그대로 옮겨 적으시면 됩니다.",
+    faqQ4:"부가세 ‘10% 별도’와 ‘10% 포함’은 어떻게 다른가요?",
+    faqA4:"‘10% 별도’는 입력 단가에 부가세를 더해 합계를 계산합니다. ‘10% 포함’은 입력 단가에 부가세가 이미 들어 있다고 보고 공급가액을 역산합니다. 합계에서 반올림하므로 세금계산서와 1원 차이가 날 수 있습니다.",
+    faqQ5:"PDF로 저장하려면?",
+    faqA5:"‘PDF로 저장’을 누르고 인쇄 대화상자에서 대상을 ‘PDF로 저장’으로 고르세요. 모바일에서는 위의 ‘미리보기’ 탭에서 같은 버튼을 누르면 됩니다.",
     proCtaBtn:"Pro 문의",
     proCardKicker:"PRO · 견적서 업그레이드",
     proCardTitle:"로고·세금계산서 연동 Pro 견적서",
-    proCardDesc:"내 로고를 넣은 브랜드 견적서, 전자세금계산서 작성용 항목 내보내기, 여러 견적 템플릿을 준비 중입니다. 지금은 사전 예약을 받고 있습니다.",
+    proCardDesc:"내 로고를 넣은 브랜드 견적서, 전자세금계산서 작성용 항목 내보내기, 여러 견적 템플릿을 준비 중입니다. 결제 연결 준비 중이라 지금은 이메일 예약만 받습니다.",
     proCardBtn:"Pro 사전 예약·문의",
     proStrip:"로고·세금계산서 연동 Pro 견적서 — 사전 예약·문의하기",
     proStripBtn:"Pro 문의",
@@ -608,10 +687,26 @@ const I18N = {
     autoSaved:"auto-saved", needItems:"No items yet.",
     dayUnit:"days", validSuffix:"", quoteFoot:"This quotation is valid for {n} days from the issue date.",
     statementFoot:"The parties confirm the transaction above.",
+    qsEyebrow:"Free · No sign-up · Nothing sent to a server",
+    qsLeadTitle:"Quotes and statements as PDF in a minute",
+    qsLeadDesc:"Enter your business details and line items and the A4 quote appears instantly. VAT, discounts and the amount in words are calculated for you — then choose “Save as PDF” in the print dialog.",
+    qsStep1:"Supplier & client", qsStep2:"Items & prices", qsStep3:"Save as PDF",
+    qsDemoBtn:"Try with sample data", qsFaqLink:"FAQ",
+    faqTitle:"Frequently asked questions",
+    faqQ1:"Is it free?",
+    faqA1:"Yes. Writing, printing and saving quotes as PDF are free, with no sign-up. Only Pro features such as logo branding and tax-invoice export are separate and still in preparation.",
+    faqQ2:"Where is my data stored?",
+    faqA2:"Only in this browser (localStorage). Nothing is sent to a server and it keeps working offline. Clearing browser data removes it, so save any quote you need as a PDF.",
+    faqQ3:"Can I issue a tax invoice here?",
+    faqA3:"No. This tool makes quotations and transaction statements, not e-tax invoices. Issue the invoice on Hometax and copy the items and VAT from this sheet.",
+    faqQ4:"What is the difference between VAT excluded and included?",
+    faqA4:"“10% excluded” adds VAT on top of the unit price; “10% included” treats the price as already containing VAT and backs out the subtotal. Rounding is applied to the total, so it may differ from a tax invoice by 1 won.",
+    faqQ5:"How do I save a PDF?",
+    faqA5:"Press “Save as PDF” and choose “Save as PDF” as the destination in the print dialog. On mobile, use the same button on the Preview tab.",
     proCtaBtn:"Pro inquiry",
     proCardKicker:"PRO · QUOTE UPGRADE",
     proCardTitle:"Pro quotes with logo & tax-invoice export",
-    proCardDesc:"Branded quotes with your logo, line-item export for Korean e-tax invoices and saved quote templates are on the way. Pre-registration is open now.",
+    proCardDesc:"Branded quotes with your logo, line-item export for Korean e-tax invoices and saved quote templates are on the way. Checkout is not connected yet — email reservations only for now.",
     proCardBtn:"Join the Pro waitlist",
     proStrip:"Pro quotes with logo & tax-invoice export — join the waitlist",
     proStripBtn:"Pro inquiry",
@@ -1018,6 +1113,7 @@ function wireMonetize() {
     const btn = $("#ctaCopyEmail"); btn.textContent = t("ctaEmailCopied");
     setTimeout(() => { btn.textContent = t("ctaEmailCopy"); }, 1600);
   });
+  const introDemo = $("#btnIntroDemo"); if (introDemo) introDemo.addEventListener("click", () => { const d = $("#btnDemo"); if (d) d.click(); });
   const copyBtn = $("#btnCopyTool"); if (copyBtn) copyBtn.addEventListener("click", () => copyPlain(CTA_CONFIG.TOOL_URL, t("shareCopied")));
   const shareBtn = $("#btnShareTool"); if (shareBtn) shareBtn.addEventListener("click", () => {
     if (navigator.share) navigator.share({ title: "QuoteSnap", text: t("shareText"), url: CTA_CONFIG.TOOL_URL }).catch(() => {});
